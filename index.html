@@ -1452,28 +1452,51 @@
     if (localStorage.getItem("orbitGateUnlocked") === "true") {
       gate.style.display = "none";
     } else {
-      document.body.style.overflow = "hidden"; // Blocks background scrolling
+      document.body.style.overflow = "hidden";
     }
   })();
 
-  function unlockWebsite(e) {
+  async function unlockWebsite(e) {
     e.preventDefault();
     var name = document.getElementById("gateName").value.trim();
     var phone = document.getElementById("gatePhone").value.trim();
 
-    if (phone.replace(/\D/g, "").length < 10) {
-      alert("Please enter a valid 10-digit mobile number.");
+    if (!/^[6-9]\d{9}$/.test(phone.replace(/\D/g, ""))) {
+      alert("Please enter a valid 10-digit Indian mobile number.");
       return;
     }
 
-    // Opens WhatsApp with the visitor's details pre-filled
-    var msg = "Hi Orbit IT Solutions! New Website Visitor:\nName: " + name + "\nPhone: " + phone;
-    window.open("https://wa.me/919985153068?text=" + encodeURIComponent(msg), "_blank");
+    var btn = e.target.querySelector("button[type='submit']");
+    btn.disabled = true;
+    btn.textContent = "Submitting...";
 
-    // Unlocks the website for this visitor
-    localStorage.setItem("orbitGateUnlocked", "true");
-    document.getElementById("orbitEnquiryGate").style.display = "none";
-    document.body.style.overflow = "";
+    try {
+      var response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: "8f07fdb8-9b32-4e5d-818d-0b2459252974",
+          subject: "New Website Visitor - Orbit IT Solutions",
+          name: name,
+          phone: phone
+        })
+      });
+
+      var result = await response.json();
+      if (result.success) {
+        localStorage.setItem("orbitGateUnlocked", "true");
+        document.getElementById("orbitEnquiryGate").style.display = "none";
+        document.body.style.overflow = "";
+      } else {
+        alert("Could not submit details. Please try again.");
+        btn.disabled = false;
+        btn.textContent = "Continue to Website";
+      }
+    } catch (err) {
+      alert("Network error. Please check your internet and try again.");
+      btn.disabled = false;
+      btn.textContent = "Continue to Website";
+    }
   }
 </script>
 </body>
