@@ -1424,6 +1424,58 @@
       document.body.removeChild(a);
     }
   </script>
+  <!-- Mandatory Full-Screen Enquiry Gate -->
+<div id="orbitEnquiryGate" style="display:flex; position:fixed; inset:0; background:#0f172a; z-index:99999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#ffffff; width:100%; max-width:400px; border-radius:16px; padding:28px 24px; box-shadow:0 25px 50px rgba(0,0,0,0.45); text-align:left;">
+    <h2 style="margin:0 0 6px 0; color:#1e3a8a; font-size:21px; font-weight:800; text-align:center;">Welcome to Orbit IT Solutions</h2>
+    <p style="margin:0 0 18px 0; font-size:13.5px; color:#475569; text-align:center; line-height:1.5;">
+      Please enter your details below to unlock course details, fees, and syllabus downloads.
+    </p>
+
+    <form onsubmit="unlockWebsite(event)">
+      <label style="display:block; font-size:12.5px; font-weight:600; color:#334155; margin-bottom:5px;">Full Name *</label>
+      <input type="text" id="gateName" placeholder="Enter your full name" required style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; margin-bottom:14px;">
+
+      <label style="display:block; font-size:12.5px; font-weight:600; color:#334155; margin-bottom:5px;">Mobile Number *</label>
+      <input type="tel" id="gatePhone" placeholder="Enter 10-digit mobile number" maxlength="15" required style="width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; box-sizing:border-box; margin-bottom:16px;">
+
+      <button type="submit" style="width:100%; padding:12px; background:#16a34a; color:#ffffff; border:none; border-radius:8px; font-weight:700; font-size:15px; cursor:pointer;">
+        Continue to Website
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function() {
+    var gate = document.getElementById("orbitEnquiryGate");
+    if (localStorage.getItem("orbitGateUnlocked") === "true") {
+      gate.style.display = "none";
+    } else {
+      document.body.style.overflow = "hidden"; // Blocks background scrolling
+    }
+  })();
+
+  function unlockWebsite(e) {
+    e.preventDefault();
+    var name = document.getElementById("gateName").value.trim();
+    var phone = document.getElementById("gatePhone").value.trim();
+
+    if (phone.replace(/\D/g, "").length < 10) {
+      alert("Please enter a valid 10-digit mobile number.");
+      return;
+    }
+
+    // Opens WhatsApp with the visitor's details pre-filled
+    var msg = "Hi Orbit IT Solutions! New Website Visitor:\nName: " + name + "\nPhone: " + phone;
+    window.open("https://wa.me/919985153068?text=" + encodeURIComponent(msg), "_blank");
+
+    // Unlocks the website for this visitor
+    localStorage.setItem("orbitGateUnlocked", "true");
+    document.getElementById("orbitEnquiryGate").style.display = "none";
+    document.body.style.overflow = "";
+  }
+</script>
 </body>
 </html>
   
